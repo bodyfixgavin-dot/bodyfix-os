@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { renderAUpdate, applyAUpdate } from "@/lib/bodyfix-ai/richmenu-a-handler";
+
 import { cookies } from "next/headers";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin-session";
 import { convertBBookingActions, type MenuArea } from "@/lib/bodyfix-ai/richmenu-b-migration";
@@ -58,7 +60,10 @@ type Menu = {
   areas: MenuArea[];
 };
 
-export async function GET() {
+export const maxDuration = 60;
+
+export async function GET(req: Request) {
+  if (new URL(req.url).searchParams.get("mode") === "a") return renderAUpdate();
   if (!allowed()) return page("不提供此功能", "<p>僅能從受保護的 Vercel Preview 環境操作。</p>");
   if (!(await authorized())) return page("需要登入", '<p>請先登入 BodyFix OS 管理後台，再回到這個頁面操作。</p><p><a href="/admin">前往管理登入</a></p>');
   return page("BodyFix｜只修 B 頁兩個預約按鈕",
@@ -71,6 +76,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (new URL(req.url).searchParams.get("mode") === "a") return applyAUpdate(req);
   if (!allowed()) return NextResponse.json({ error: "Disabled in production" }, { status: 403 });
   if (!(await authorized())) return NextResponse.json({ error: "Admin login required" }, { status: 401 });
 

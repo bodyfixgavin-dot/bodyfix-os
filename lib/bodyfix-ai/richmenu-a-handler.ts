@@ -3,9 +3,6 @@ import { cookies } from "next/headers";
 import { ADMIN_SESSION_COOKIE, verifyAdminSessionToken } from "@/lib/admin-session";
 import { buildReplacementAAreas, type AMenuArea } from "@/lib/bodyfix-ai/richmenu-a-update";
 
-export const runtime = "nodejs";
-export const maxDuration = 60;
-
 const API = "https://api.line.me/v2/bot";
 const DATA_API = "https://api-data.line.me/v2/bot";
 const A_ALIAS = "bodyfix-a";
@@ -96,7 +93,7 @@ function dimensionsOfJpeg(bytes: Buffer) {
   throw new Error("無法確認 JPEG 圖片尺寸");
 }
 
-export async function GET() {
+export async function renderAUpdate() {
   if (!previewOnly()) return page("此功能不對外開放", "<p>只允許在 Vercel Preview 更新 LINE 選單。</p>", 403);
   if (!(await authorized())) return page("需要管理者身分", '<p>沿用 BodyFix OS 原本的管理登入即可，無須登入 LINE 後台。</p><a href="/admin">BodyFix OS 管理登入</a>', 401);
   return page("只更換 LINE A 頁", 
@@ -111,7 +108,7 @@ export async function GET() {
   );
 }
 
-export async function POST(req: Request) {
+export async function applyAUpdate(req: Request) {
   if (!previewOnly()) return page("無法更新", "<p>此更新入口不在 Production 開放。</p>", 403);
   if (!(await authorized())) return page("無法更新", "<p>需要原本的 BodyFix 管理身分。</p>", 401);
   if (req.headers.get("origin") !== new URL(req.url).origin) {
